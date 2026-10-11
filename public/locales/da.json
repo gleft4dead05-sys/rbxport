@@ -2035,5 +2035,8 @@
   "Done": "Udført",
   "Not Now": "Ikke nu",
   "System Settings could not be opened.": "Systemindstillinger kunne ikke åbnes.",
-  "Allow Access": "Tillad adgang"
+  "Allow Access": "Tillad adgang",
+  "Let AI assistants use the library": "Let AI assistants use the library",
+  "Listening on {url}": "Listening on {url}",
+  "MCP server": "MCP server"
 }

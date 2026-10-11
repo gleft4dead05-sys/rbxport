@@ -2042,5 +2042,8 @@
   "Done": "完成",
   "Not Now": "以后",
   "System Settings could not be opened.": "无法打开系统设置。",
-  "Allow Access": "允许访问"
+  "Allow Access": "允许访问",
+  "Let AI assistants use the library": "Let AI assistants use the library",
+  "Listening on {url}": "Listening on {url}",
+  "MCP server": "MCP server"
 }

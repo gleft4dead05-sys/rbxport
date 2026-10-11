@@ -2039,5 +2039,8 @@
   "Done": "Terminer",
   "Not Now": "Pas maintenant",
   "System Settings could not be opened.": "Les paramètres système n'ont pas pu être ouverts.",
-  "Allow Access": "Autoriser l’accès"
+  "Allow Access": "Autoriser l’accès",
+  "Let AI assistants use the library": "Let AI assistants use the library",
+  "Listening on {url}": "Listening on {url}",
+  "MCP server": "MCP server"
 }

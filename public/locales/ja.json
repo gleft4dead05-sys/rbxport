@@ -2046,5 +2046,8 @@
   "Done": "完了",
   "Not Now": "後で",
   "System Settings could not be opened.": "システム設定を開けませんでした。",
-  "Allow Access": "アクセスを許可"
+  "Allow Access": "アクセスを許可",
+  "Let AI assistants use the library": "Let AI assistants use the library",
+  "Listening on {url}": "Listening on {url}",
+  "MCP server": "MCP server"
 }

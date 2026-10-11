@@ -2039,5 +2039,8 @@
   "Done": "Kész",
   "Not Now": "Most nem",
   "System Settings could not be opened.": "A rendszerbeállításokat nem sikerült megnyitni.",
-  "Allow Access": "Hozzáférés engedélyezése"
+  "Allow Access": "Hozzáférés engedélyezése",
+  "Let AI assistants use the library": "Let AI assistants use the library",
+  "Listening on {url}": "Listening on {url}",
+  "MCP server": "MCP server"
 }

@@ -2040,5 +2040,8 @@
   "Done": "Dokončit",
   "Not Now": "Teď ne",
   "System Settings could not be opened.": "Nastavení systému nelze otevřít.",
-  "Allow Access": "Povolit přístup"
+  "Allow Access": "Povolit přístup",
+  "Let AI assistants use the library": "Let AI assistants use the library",
+  "Listening on {url}": "Listening on {url}",
+  "MCP server": "MCP server"
 }

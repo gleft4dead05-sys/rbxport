@@ -2037,5 +2037,8 @@
   "Done": "Klar",
   "Not Now": "Inte nu",
   "System Settings could not be opened.": "Systeminställningar kunde inte öppnas.",
-  "Allow Access": "Tillåt åtkomst"
+  "Allow Access": "Tillåt åtkomst",
+  "Let AI assistants use the library": "Let AI assistants use the library",
+  "Listening on {url}": "Listening on {url}",
+  "MCP server": "MCP server"
 }

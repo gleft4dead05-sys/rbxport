@@ -2036,5 +2036,8 @@
   "Done": "Fertig",
   "Not Now": "Nicht jetzt",
   "System Settings could not be opened.": "Die Systemeinstellungen konnten nicht geöffnet werden.",
-  "Allow Access": "Zugriff erlauben"
+  "Allow Access": "Zugriff erlauben",
+  "Let AI assistants use the library": "Let AI assistants use the library",
+  "Listening on {url}": "Listening on {url}",
+  "MCP server": "MCP server"
 }

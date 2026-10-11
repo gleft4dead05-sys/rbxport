@@ -2041,5 +2041,8 @@
   "Done": "Ολοκλήρωση",
   "Not Now": "Όχι τώρα",
   "System Settings could not be opened.": "Δεν ήταν δυνατό το άνοιγμα των ρυθμίσεων συστήματος.",
-  "Allow Access": "Να επιτραπεί η πρόσβαση"
+  "Allow Access": "Να επιτραπεί η πρόσβαση",
+  "Let AI assistants use the library": "Let AI assistants use the library",
+  "Listening on {url}": "Listening on {url}",
+  "MCP server": "MCP server"
 }

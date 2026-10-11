@@ -2036,5 +2036,8 @@
   "Done": "Voltooid",
   "Not Now": "Niet nu",
   "System Settings could not be opened.": "Systeeminstellingen kunnen niet worden geopend.",
-  "Allow Access": "Toegang toestaan"
+  "Allow Access": "Toegang toestaan",
+  "Let AI assistants use the library": "Let AI assistants use the library",
+  "Listening on {url}": "Listening on {url}",
+  "MCP server": "MCP server"
 }
