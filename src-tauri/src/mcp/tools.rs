@@ -286,8 +286,92 @@ pub struct RemoveMissingParams {
 
 // ------------------------------------------------------------------ track details
 
+#[derive(Debug, Deserialize, JsonSchema)]
+pub struct TrackIdParams {
+    pub track_id: String,
+}
+
+#[derive(Debug, Deserialize, JsonSchema)]
+pub struct SetCueParams {
+    /// Decimal track id from search_tracks.
+    pub track_id: String,
+    /// Where to place the cue, in seconds from track start.
+    pub position_sec: f64,
+    /// "memory" (default) or a hot cue pad letter "A" to "P".
+    pub slot: Option<String>,
+    /// Optional cue label/comment (e.g., "Intro", "Drop", "Breakdown").
+    pub comment: Option<String>,
+}
+
+#[derive(Debug, Deserialize, JsonSchema)]
+pub struct SetLoopCueParams {
+    /// Decimal track id from search_tracks.
+    pub track_id: String,
+    /// Loop start, in seconds from track start.
+    pub in_sec: f64,
+    /// Loop end, in seconds from track start (must be after in_sec).
+    pub out_sec: f64,
+    /// "memory" (default) or a hot cue pad letter "A" to "P".
+    pub slot: Option<String>,
+    /// Optional Auto Beat Loop length in beats (e.g., 4, 8, 16, 32).
+    pub beats: Option<f64>,
+    /// Optional cue label/comment.
+    pub comment: Option<String>,
+}
+
+#[derive(Debug, Deserialize, JsonSchema)]
+pub struct MoveCueParams {
+    /// Decimal cue id from get_track_details or set_cue.
+    pub cue_id: String,
+    /// New cue position, in seconds from track start.
+    pub position_sec: f64,
+}
+
+#[derive(Debug, Deserialize, JsonSchema)]
+pub struct CueCommentParams {
+    /// Decimal cue id from get_track_details or set_cue.
+    pub cue_id: String,
+    /// New cue label/comment.
+    pub comment: String,
+}
+
+#[derive(Debug, Deserialize, JsonSchema)]
+pub struct CueIdParams {
+    /// Decimal cue id from get_track_details or set_cue.
+    pub cue_id: String,
+}
+
+fn parse_cue_kind(slot: Option<&str>) -> Result<crate::cues::CueKind, String> {
+    let raw = slot.unwrap_or("memory").trim();
+    if raw.is_empty() || raw.eq_ignore_ascii_case("memory") {
+        return Ok(crate::cues::CueKind::Memory);
+    }
+    let upper = raw.to_ascii_uppercase();
+    let mut chars = upper.chars();
+    match (chars.next(), chars.next()) {
+        (Some(ch @ 'A'..='P'), None) => Ok(crate::cues::CueKind::Hot(ch)),
+        _ => refuse(&format!("{raw:?} is not a valid cue slot. Use \"memory\" or a letter A to P.")),
+    }
+}
+
+fn sec_to_ms(sec: f64, what: &str) -> Result<u32, String> {
+    if !sec.is_finite() || sec < 0.0 {
+        return refuse(&format!("{what} must be a non-negative number of seconds."));
+    }
+    let ms = (sec * 1000.0).round();
+    if ms > f64::from(u32::MAX) {
+        return refuse(&format!("{what} is out of range."));
+    }
+    // Bounds checked directly above; negative and NaN values already returned Err.
+    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+    Ok(ms as u32)
+}
+
 #[derive(Debug, Serialize)]
 struct CueInfo {
+    /// Decimal cue id, for move_cue, set_cue_comment and delete_cue.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    id: Option<String>,
     /// A to P for a hot cue; absent for a memory cue.
     #[serde(skip_serializing_if = "Option::is_none")]
     hot_cue: Option<char>,
@@ -327,6 +411,7 @@ fn details_of(library: &Library, row: rbl_index::Row) -> TrackDetails {
             .cues_of(row)
             .iter()
             .map(|cue| CueInfo {
+                id: (cue.id > 0).then(|| cue.id.to_string()),
                 hot_cue: cue.hot_letter(),
                 position_sec: seconds(cue.position_ms),
                 loop_end_sec: (cue.out_ms > 0).then(|| seconds(cue.out_ms)),
@@ -828,6 +913,110 @@ impl<R: Runtime> Tools<R> {
         let scan = crate::relocate::missing_tracks(self.app.clone(), self.app.state(), 0, 0, true, None, None).await.map_err(message)?;
         let removed = crate::relocate::remove_missing_tracks(self.app.clone(), self.app.state(), p.track_ids, Some(scan.snapshot)).await.map_err(message)?;
         done(&format!("{removed} missing track(s) removed"))
+    }
+
+    /// Read a track's analysed phrase structure (INTRO, UP, CHORUS, VERSE, BRIDGE, DOWN, OUTRO) with beat numbers and timestamps in seconds. Useful before placing cue points.
+    #[tool(annotations(read_only_hint = true))]
+    async fn get_track_phrases(&self, Parameters(TrackIdParams { track_id }): Parameters<TrackIdParams>) -> Answer {
+        let id = parse_id(&track_id, "track")?.to_string();
+        let phrases = crate::commands::track_phrases(self.app.state(), id).await.map_err(message)?;
+        let rows: Vec<serde_json::Value> = phrases
+            .into_iter()
+            .map(|p| json!({
+                "beat": p.beat,
+                "label": p.label,
+                "kind": p.kind,
+                "time_sec": p.time_ms.map(seconds),
+            }))
+            .collect();
+        json(&json!({ "track_id": track_id, "phrases": rows }))
+    }
+
+    /// Set a memory cue or hot cue (slot "A" to "P") on a track at `position_sec`, with an optional comment label. Undoable with `undo_last_edit`.
+    #[tool(annotations(read_only_hint = false, destructive_hint = false, idempotent_hint = false))]
+    async fn set_cue(&self, Parameters(p): Parameters<SetCueParams>) -> Answer {
+        self.writable()?;
+        let track_id = parse_id(&p.track_id, "track")?.to_string();
+        let kind = parse_cue_kind(p.slot.as_deref())?;
+        let position_ms = sec_to_ms(p.position_sec, "position_sec")?;
+        let cue_id = crate::cues::add_cue(self.app.clone(), self.app.state(), track_id.clone(), kind, position_ms)
+            .await
+            .map_err(message)?;
+        if let Some(comment) = p.comment.as_deref().map(str::trim).filter(|s| !s.is_empty()) {
+            crate::cues::set_cue_comment(self.app.clone(), self.app.state(), cue_id.clone(), comment.to_owned())
+                .await
+                .map_err(message)?;
+        }
+        json(&json!({
+            "ok": true,
+            "cue_id": cue_id,
+            "track_id": track_id,
+            "slot": p.slot.unwrap_or_else(|| "memory".to_owned()),
+            "position_sec": seconds(position_ms),
+        }))
+    }
+
+    /// Set a memory loop or hot cue loop (slot "A" to "P") from `in_sec` to `out_sec`, with optional Auto Beat Loop `beats` and comment label. Undoable with `undo_last_edit`.
+    #[tool(annotations(read_only_hint = false, destructive_hint = false, idempotent_hint = false))]
+    async fn set_loop_cue(&self, Parameters(p): Parameters<SetLoopCueParams>) -> Answer {
+        self.writable()?;
+        let track_id = parse_id(&p.track_id, "track")?.to_string();
+        let kind = parse_cue_kind(p.slot.as_deref())?;
+        let in_ms = sec_to_ms(p.in_sec, "in_sec")?;
+        let out_ms = sec_to_ms(p.out_sec, "out_sec")?;
+        if out_ms <= in_ms {
+            return refuse("out_sec must be greater than in_sec.");
+        }
+        let cue_id = crate::cues::add_loop(self.app.clone(), self.app.state(), track_id.clone(), kind, in_ms, out_ms, p.beats)
+            .await
+            .map_err(message)?;
+        if let Some(comment) = p.comment.as_deref().map(str::trim).filter(|s| !s.is_empty()) {
+            crate::cues::set_cue_comment(self.app.clone(), self.app.state(), cue_id.clone(), comment.to_owned())
+                .await
+                .map_err(message)?;
+        }
+        json(&json!({
+            "ok": true,
+            "cue_id": cue_id,
+            "track_id": track_id,
+            "slot": p.slot.unwrap_or_else(|| "memory".to_owned()),
+            "in_sec": seconds(in_ms),
+            "out_sec": seconds(out_ms),
+        }))
+    }
+
+    /// Move an existing cue point (by `cue_id` from get_track_details or set_cue) to a new `position_sec`. Undoable with `undo_last_edit`.
+    #[tool(annotations(read_only_hint = false, destructive_hint = false, idempotent_hint = true))]
+    async fn move_cue(&self, Parameters(p): Parameters<MoveCueParams>) -> Answer {
+        self.writable()?;
+        let cue_id = parse_id(&p.cue_id, "cue")?.to_string();
+        let position_ms = sec_to_ms(p.position_sec, "position_sec")?;
+        crate::cues::move_cue(self.app.clone(), self.app.state(), cue_id.clone(), position_ms)
+            .await
+            .map_err(message)?;
+        json(&json!({ "ok": true, "cue_id": cue_id, "position_sec": seconds(position_ms) }))
+    }
+
+    /// Set or update the comment label on an existing cue point (by `cue_id`). Undoable with `undo_last_edit`.
+    #[tool(annotations(read_only_hint = false, destructive_hint = false, idempotent_hint = true))]
+    async fn set_cue_comment(&self, Parameters(p): Parameters<CueCommentParams>) -> Answer {
+        self.writable()?;
+        let cue_id = parse_id(&p.cue_id, "cue")?.to_string();
+        crate::cues::set_cue_comment(self.app.clone(), self.app.state(), cue_id.clone(), p.comment)
+            .await
+            .map_err(message)?;
+        done("cue comment updated")
+    }
+
+    /// Delete a cue point (by `cue_id` from get_track_details or set_cue). Undoable with `undo_last_edit`.
+    #[tool(annotations(read_only_hint = false, destructive_hint = true, idempotent_hint = true))]
+    async fn delete_cue(&self, Parameters(CueIdParams { cue_id }): Parameters<CueIdParams>) -> Answer {
+        self.writable()?;
+        let id = parse_id(&cue_id, "cue")?.to_string();
+        crate::cues::delete_cue(self.app.clone(), self.app.state(), id)
+            .await
+            .map_err(message)?;
+        done("cue deleted")
     }
 
     /// Undo the last undoable library edit, from this assistant or the window: a rename, move, delete, track removal from a playlist, or tag change.

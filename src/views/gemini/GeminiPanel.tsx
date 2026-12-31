@@ -12,9 +12,9 @@ import styles from "./GeminiPanel.module.css";
 
 const KEY_STORAGE = "rbxport.gemini.apiKey";
 const MODEL_STORAGE = "rbxport.gemini.model";
-const DEFAULT_MODEL = "gemini-2.5-flash";
+const DEFAULT_MODEL = "gemini-3.5-flash-lite";
 
-const MODEL_PRESETS = ["gemini-2.5-flash", "gemini-2.5-pro", "gemini-2.0-flash"];
+const MODEL_PRESETS = ["gemini-3.5-flash-lite", "gemini-helium", "gemini-2.5-flash"];
 
 const STARTER_PROMPTS = [
   "Give me a quick overview of my library (tracks, BPM range, top genres and keys).",
@@ -242,7 +242,7 @@ export function GeminiPanel({ className }: GeminiPanelProps) {
             <div className={styles.emptyTitle}>Ask Gemini about your library</div>
             <div className={styles.emptyHint}>
               {mcpRunning
-                ? "Connected to your live rbxport library with 26 tools, Undo, and Library Protection."
+                ? "Connected to your live rbxport library with live tools (including cues & phrases), Undo, and Library Protection."
                 : "Turn on MCP above to let Gemini search and edit your library live."}
             </div>
             <div className={styles.chips}>

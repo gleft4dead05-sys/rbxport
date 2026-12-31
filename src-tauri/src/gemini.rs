@@ -20,7 +20,7 @@ use tauri::State;
 use crate::error::{AppError, ErrorKind};
 use crate::mcp::{self, McpServer};
 
-const DEFAULT_MODEL: &str = "gemini-2.5-flash";
+const DEFAULT_MODEL: &str = "gemini-3.5-flash-lite";
 const MAX_TOOL_ROUNDS: usize = 10;
 const MAX_TOOL_RESULT_CHARS: usize = 24_000;
 
@@ -28,6 +28,7 @@ const SYSTEM_INSTRUCTION: &str = "You are Gemini DJ, an assistant built directly
 You can search the user's live library, inspect playlists and play history, recommend harmonic transitions, and create or reorder playlists using the provided tools. \
 Follow these DJ rules:
 - Use Camelot wheel notation (1A-12B) alongside BPM when recommending mixes; note half-time/double-time equivalents (e.g., 87 BPM = 174 BPM).
+- When asked to set cue points, inspect `get_track_phrases` and `get_track_details` first so cues land cleanly on real phrase transitions (Intro, Up/Drop, Chorus, Breakdown, Outro), then call `set_cue` / `set_loop_cue` / `move_cue` / `set_cue_comment` / `delete_cue`.
 - Always check `library_status` before making edits if you haven't checked yet.
 - For destructive actions (`delete_playlist`, `remove_tracks_from_collection`, `remove_missing_tracks`), ask for confirmation first unless the user explicitly asked to delete them.
 - Mention that undoable edits can be reverted with `undo_last_edit` or Edit > Undo.

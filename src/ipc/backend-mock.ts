@@ -3339,7 +3339,7 @@ export function createMockBackend(options: MockOptions = {}): Backend {
       reply: `(Mock mode) You asked: "${request.prompt}". Open the desktop app to chat with Gemini live.`,
       toolCalls: [],
       usedMcp: false,
-      model: request.model ?? "gemini-2.5-flash",
+      model: request.model ?? "gemini-3.5-flash-lite",
     }),
 
     onMenu: (listener) => {
