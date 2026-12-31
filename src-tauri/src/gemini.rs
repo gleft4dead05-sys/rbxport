@@ -179,20 +179,23 @@ fn json_schema_to_gemini(value: &Json) -> Json {
         for (k, v) in props {
             converted_props.insert(k.clone(), json_schema_to_gemini(v));
         }
+        let valid_req: Vec<Json> = obj
+            .get("required")
+            .and_then(Json::as_array)
+            .map(|req| {
+                req.iter()
+                    .filter_map(Json::as_str)
+                    .filter(|k| converted_props.contains_key(*k))
+                    .map(|k| Json::String(k.to_owned()))
+                    .collect()
+            })
+            .unwrap_or_default();
         if !out.contains_key("type") {
             out.insert("type".to_owned(), Json::String("OBJECT".to_owned()));
         }
         out.insert("properties".to_owned(), Json::Object(converted_props));
-        if let Some(req) = obj.get("required").and_then(Json::as_array) {
-            let valid_req: Vec<Json> = req
-                .iter()
-                .filter_map(Json::as_str)
-                .filter(|k| converted_props.contains_key(*k))
-                .map(|k| Json::String(k.to_owned()))
-                .collect();
-            if !valid_req.is_empty() {
-                out.insert("required".to_owned(), Json::Array(valid_req));
-            }
+        if !valid_req.is_empty() {
+            out.insert("required".to_owned(), Json::Array(valid_req));
         }
     }
     if !out.contains_key("type") {
