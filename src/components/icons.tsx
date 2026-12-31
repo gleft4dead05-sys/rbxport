@@ -102,6 +102,12 @@ export const FilterIcon = (props: IconProps) => (
   </svg>
 );
 
+export const GeminiIcon = (props: IconProps) => (
+  <svg viewBox="0 0 16 16" aria-hidden focusable="false" {...props}>
+    <path fill="currentColor" d="M8 1c.4 3.6 3.4 6.6 7 7-3.6.4-6.6 3.4-7 7-.4-3.6-3.4-6.6-7-7 3.6-.4 6.6-3.4 7-7Z"/>
+  </svg>
+);
+
 export const FolderIcon = (props: IconProps) => (
   <svg viewBox="0 0 14 12" aria-hidden focusable="false" {...props}>
     <path d="M0 2h5l1.5 1.5H14V11H0z" fill="currentColor"/>

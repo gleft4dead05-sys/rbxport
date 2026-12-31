@@ -12,7 +12,7 @@
  * Winrig chris-win11 2026-10-17]. The boxes are vertically centered as a
  * group. The wording is german.lang's.
  */
-import { InfoIcon, MyTagIcon, PaletteIcon, SubBrowseIcon } from "@/components/icons";
+import { GeminiIcon, InfoIcon, MyTagIcon, PaletteIcon, SubBrowseIcon } from "@/components/icons";
 import styles from "./RightRail.module.css";
 import { useTooltip } from "@/store/usePreferences";
 
@@ -23,6 +23,8 @@ export interface RightRailProps {
   onToggleMyTag: () => void;
   infoOpen: boolean;
   onToggleInfo: () => void;
+  geminiOpen?: boolean;
+  onToggleGemini?: () => void;
   subOpen: boolean;
   onToggleSub: () => void;
   /** The Playlist Palette's row above the browser. Its button stands apart, level with the list's title row. */
@@ -31,7 +33,7 @@ export interface RightRailProps {
 }
 
 export function RightRail({
-  className, myTagOpen, onToggleMyTag, infoOpen, onToggleInfo, subOpen, onToggleSub,
+  className, myTagOpen, onToggleMyTag, infoOpen, onToggleInfo, geminiOpen = false, onToggleGemini, subOpen, onToggleSub,
   paletteOpen = false, onTogglePalette,
 }: RightRailProps) {
   const tip = useTooltip();
@@ -80,6 +82,18 @@ export function RightRail({
         >
           <SubBrowseIcon className={styles.icon} />
         </button>
+        {onToggleGemini ? (
+          <button
+            type="button"
+            className={styles.button}
+            title={tip("Open Gemini DJ assistant.")}
+            aria-label="Gemini"
+            aria-pressed={geminiOpen}
+            onClick={onToggleGemini}
+          >
+            <GeminiIcon className={styles.icon} />
+          </button>
+        ) : null}
       </div>
     </div>
   );

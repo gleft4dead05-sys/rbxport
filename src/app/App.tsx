@@ -146,6 +146,7 @@ const PermissionsDialog = lazy(() => import("@/views/library/PermissionsDialog")
 const NewLibraryDialog = lazy(() => import("@/views/library/NewLibraryDialog").then(m => ({ default: m.NewLibraryDialog })));
 const DevicePanel = lazy(() => import("@/views/devices/DevicePanel").then(m => ({ default: m.DevicePanel })));
 const InfoPanel = lazy(() => import("@/views/info/InfoPanel").then(m => ({ default: m.InfoPanel })));
+const GeminiPanel = lazy(() => import("@/views/gemini/GeminiPanel").then(m => ({ default: m.GeminiPanel })));
 const ReportBug = lazy(() => import("@/views/report/ReportBug").then(m => ({ default: m.ReportBug })));
 const LogView = lazy(() => import("@/views/log/LogView").then(m => ({ default: m.LogView })));
 const UpdateManager = lazy(() => import("@/views/update/UpdateManager").then(m => ({ default: m.UpdateManager })));
@@ -256,6 +257,7 @@ function AppBody() {
   // The My Tag window takes the information window's place: opening one
   // closes the other, as rekordbox's icon column does [OBS 7.2.14, #539].
   const [myTagOpen, setMyTagOpen] = useState(restored.myTagOpen);
+  const [geminiOpen, setGeminiOpen] = useState(false);
   // Closed unless it was open at exit; browseSetting.xml records
   // `SubBrowse open="0"` for a first run.
   const [subOpen, setSubOpen] = useState(restored.subOpen);
@@ -1154,7 +1156,7 @@ function AppBody() {
   // What was dragged is what was asked for; what is drawn is what the window
   // allows, so a window that shrinks and grows again gives the width back.
   const subBeside = subOpen && !subBelow;
-  const treeShown = fitTree(treeWidth, bodyWidth, sidePanels(bodyWidth, subBeside, myTagOpen ? "myTag" : infoOpen ? "info" : null, infoWidth));
+  const treeShown = fitTree(treeWidth, bodyWidth, sidePanels(bodyWidth, subBeside, myTagOpen ? "myTag" : (infoOpen || geminiOpen) ? "info" : null, infoWidth));
   const infoBoundsNow = infoBounds(bodyWidth, treeShown, subBeside);
   const infoShown = infoWidth === null || bodyWidth <= 0 ? null : fitInfo(infoWidth, infoBoundsNow);
 
@@ -2805,6 +2807,7 @@ function AppBody() {
     if (outcome.action === "info") {
       setInfoOpen((open) => !open);
       setMyTagOpen(false);
+      setGeminiOpen(false);
       return;
     }
     if (outcome.action === "locate-loaded") {
@@ -3709,7 +3712,7 @@ function AppBody() {
   const masterA = useCallback(() => setSyncMaster("a"), [setSyncMaster]);
   const masterB = useCallback(() => setSyncMaster("b"), [setSyncMaster]);
   const exportDeckTrack = useCallback((device: string, id: string) => exportTrackTo(device, [id]), [exportTrackTo]);
-  const showInformation = useCallback((row: RowDto) => { loadRequest.current.a++; setPlayerTrack(row); setInfoOpen(true); setMyTagOpen(false); }, []);
+  const showInformation = useCallback((row: RowDto) => { loadRequest.current.a++; setPlayerTrack(row); setInfoOpen(true); setMyTagOpen(false); setGeminiOpen(false); }, []);
   const toggleFilter = useCallback(() => setFilterOpen(was => !was), []);
   const filterBar = useMemo(() => <TrackFilter state={filterState} onChange={setFilterState}
     values={filterValues} masterBpmX100={masterBpmX100} owner={spec.source.kind === "device" ? spec.source : undefined} />, [filterState, filterValues, masterBpmX100, spec.source]);
@@ -3932,7 +3935,7 @@ function AppBody() {
           ["--tree-w" as string]: `${treeShown}px`,
           ...(infoShown === null ? {} : { ["--info-w" as string]: `${infoShown}px` }),
         }}
-        data-info={infoOpen || myTagOpen ? "" : undefined}
+        data-info={infoOpen || myTagOpen || geminiOpen ? "" : undefined}
         data-mytag={myTagOpen ? "" : undefined}
         data-sub={subOpen ? "" : undefined}
         data-sub-below={subOpen && subBelow ? "" : undefined}
@@ -4172,12 +4175,19 @@ function AppBody() {
             onEdit={runEdit}
           />
         ) : null}
+        {geminiOpen ? (
+          <InfoSlot className={spanRows ? styles.belowSpan : undefined} width={infoShown} bounds={infoBoundsNow} onWidthChange={setInfoWidth}>
+            <Suspense fallback={null}><GeminiPanel /></Suspense>
+          </InfoSlot>
+        ) : null}
         <RightRail
           className={styles.rightRail}
           myTagOpen={myTagOpen}
-          onToggleMyTag={() => { setMyTagOpen((open) => !open); setInfoOpen(false); }}
+          onToggleMyTag={() => { setMyTagOpen((open) => !open); setInfoOpen(false); setGeminiOpen(false); }}
           infoOpen={infoOpen}
-          onToggleInfo={() => { setInfoOpen((open) => !open); setMyTagOpen(false); }}
+          onToggleInfo={() => { setInfoOpen((open) => !open); setMyTagOpen(false); setGeminiOpen(false); }}
+          geminiOpen={geminiOpen}
+          onToggleGemini={() => { setGeminiOpen((open) => !open); setInfoOpen(false); setMyTagOpen(false); }}
           subOpen={subOpen}
           onToggleSub={() => setSubOpen((open) => !open)}
           paletteOpen={paletteOpen}

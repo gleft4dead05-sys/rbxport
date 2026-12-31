@@ -82,6 +82,8 @@ hyper-util = { version = "0.1", features = ["tokio"] }
 http-body-util = "0.1"
 tokio = { version = "1", features = ["net", "macros"] }
 tokio-util = "0.7"
+# Embedded Gemini DJ tab (`gemini.rs`): reuses the cached reqwest 0.12 + rustls stack.
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls"] }
 
 [target.'cfg(all(target_os = "macos", target_arch = "x86_64"))'.dependencies]
 # Older WebKit cannot decode WebP covers. Convert only the served preview.

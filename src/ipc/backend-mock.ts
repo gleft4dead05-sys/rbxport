@@ -3335,6 +3335,12 @@ export function createMockBackend(options: MockOptions = {}): Backend {
     // A browser cannot listen on a port: the server is never running here.
     mcpStatus: () => wait({ enabled: false, running: false, url: `http://127.0.0.1:${MOCK_MCP_PORT}/mcp` }),
     onMcpChanged: () => () => undefined,
+    geminiChat: (request) => wait({
+      reply: `(Mock mode) You asked: "${request.prompt}". Open the desktop app to chat with Gemini live.`,
+      toolCalls: [],
+      usedMcp: false,
+      model: request.model ?? "gemini-2.5-flash",
+    }),
 
     onMenu: (listener) => {
       const w = window as unknown as { __menu?: (id: string) => void };

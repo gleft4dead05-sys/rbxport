@@ -743,6 +743,8 @@ export interface Backend {
   mcpStatus(): Promise<McpStatus>;
   /** Called when the MCP server starts, stops, or cannot open its port. */
   onMcpChanged(listener: (status: McpStatus) => void): () => void;
+  /** Sends a turn to the embedded Gemini DJ assistant (backed by MCP when running). */
+  geminiChat(request: GeminiChatRequest): Promise<GeminiChatResponse>;
 
   /** LINK as it stands: on or off, on what, and who is listening. */
   linkStatus(): Promise<LinkStatus>;
@@ -1832,6 +1834,32 @@ export interface McpStatus {
   url: string;
   /** Why it is not running although it is enabled. */
   error?: string;
+}
+
+export interface GeminiMessage {
+  role: "user" | "model";
+  text: string;
+}
+
+export interface GeminiToolCall {
+  name: string;
+  args: string;
+  ok: boolean;
+  summary: string;
+}
+
+export interface GeminiChatRequest {
+  apiKey: string;
+  model?: string;
+  history: GeminiMessage[];
+  prompt: string;
+}
+
+export interface GeminiChatResponse {
+  reply: string;
+  toolCalls: GeminiToolCall[];
+  usedMcp: boolean;
+  model: string;
 }
 
 export interface LinkStatus {

@@ -58,6 +58,7 @@ mod sync_window;
 mod report;
 mod scripting;
 mod mcp;
+mod gemini;
 mod device_settings;
 mod jog_image;
 pub mod dto;
@@ -867,6 +868,8 @@ pub fn run() {
             scripting::script_preferences,
             // Whether the MCP server is listening, for Preferences.
             mcp::mcp_status,
+            // Embedded Gemini DJ assistant backed by the live MCP server.
+            gemini::gemini_chat,
             // Test-only: the page answering `RBXPORT_TEST_PORT`'s questions.
             test_port::test_eval_result,
         ])
