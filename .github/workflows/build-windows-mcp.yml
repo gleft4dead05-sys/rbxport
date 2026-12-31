@@ -33,6 +33,11 @@ jobs:
           toolchain: 1.99.0
           targets: x86_64-pc-windows-msvc
 
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: windows-mcp-release
+          workspaces: ". -> C:/rbl-target"
+
       - name: Ensure perl for vendored OpenSSL
         shell: pwsh
         run: |

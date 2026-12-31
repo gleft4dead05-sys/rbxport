@@ -667,7 +667,7 @@ impl<R: Runtime> Tools<R> {
     async fn find_missing_tracks(&self, Parameters(p): Parameters<MissingParams>) -> Answer {
         let offset = u32::try_from(p.offset.unwrap_or(0)).unwrap_or(u32::MAX);
         let wanted = u32::try_from(limit(p.limit)).unwrap_or(u32::MAX);
-        let found = crate::relocate::missing_tracks(self.app.state(), offset, wanted, p.rescan.unwrap_or(false), None).await.map_err(message)?;
+        let found = crate::relocate::missing_tracks(self.app.clone(), self.app.state(), offset, wanted, p.rescan.unwrap_or(false), None, None).await.map_err(message)?;
         json(&found)
     }
 
@@ -736,7 +736,7 @@ impl<R: Runtime> Tools<R> {
         self.writable()?;
         let id = parse_id(&p.playlist_id, "playlist")?.to_string();
         let count = p.track_ids.len();
-        crate::commands::add_tracks_to_playlist(self.app.clone(), self.app.state(), id, p.track_ids, p.allow_duplicates)
+        crate::commands::add_tracks_to_playlist(self.app.clone(), self.app.state(), id, p.track_ids, p.allow_duplicates, None)
             .await
             .map_err(message)?;
         done(&format!("{count} track(s) sent to the playlist"))
@@ -793,7 +793,7 @@ impl<R: Runtime> Tools<R> {
             changed.push("comment");
         }
         for (field, value) in fields {
-            crate::details::set_track_field(self.app.clone(), self.app.state(), p.track_ids.clone(), field.to_owned(), value, None)
+            crate::details::set_track_field(self.app.clone(), self.app.state(), p.track_ids.clone(), field.to_owned(), value, None, None)
                 .await
                 .map_err(|e| format!("{field}: {}", e.message))?;
             changed.push(field);
@@ -825,7 +825,8 @@ impl<R: Runtime> Tools<R> {
     #[tool(annotations(read_only_hint = false, destructive_hint = true, idempotent_hint = true))]
     async fn remove_missing_tracks(&self, Parameters(p): Parameters<RemoveMissingParams>) -> Answer {
         self.writable()?;
-        let removed = crate::relocate::remove_missing_tracks(self.app.clone(), self.app.state(), p.track_ids).await.map_err(message)?;
+        let scan = crate::relocate::missing_tracks(self.app.clone(), self.app.state(), 0, 0, true, None, None).await.map_err(message)?;
+        let removed = crate::relocate::remove_missing_tracks(self.app.clone(), self.app.state(), p.track_ids, Some(scan.snapshot)).await.map_err(message)?;
         done(&format!("{removed} missing track(s) removed"))
     }
 

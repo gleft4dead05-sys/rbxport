@@ -12,7 +12,8 @@ use std::collections::HashMap;
 
 use rbl_index::key::camelot_rank;
 use rbl_index::strings::fold;
-use rbl_index::{Library, Playlists, RelatedCriterion, Row, SearchField, TrackFilter, TrackSource, ViewSpec, COLOR_NAMES, NO_ID};
+use rbl_db::COLOR_NAMES;
+use rbl_index::{Library, Playlists, RelatedCriterion, Row, SearchField, TrackFilter, TrackSource, ViewSpec, NO_ID};
 use serde::Serialize;
 
 use crate::state::sort_from_wire;
