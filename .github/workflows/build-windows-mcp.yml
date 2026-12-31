@@ -1,0 +1,70 @@
+name: Build Windows MCP Installer
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - mcp-live
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    env:
+      CARGO_TARGET_DIR: C:/rbl-target
+      CARGO_TERM_COLOR: always
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          dest: ${{ runner.temp }}/setup-pnpm
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Ensure rustup and toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.99.0
+          targets: x86_64-pc-windows-msvc
+
+      - name: Ensure perl for vendored OpenSSL
+        shell: pwsh
+        run: |
+          $perl = "C:\Strawberry\perl\bin\perl.exe"
+          if (-not (Test-Path $perl)) {
+            winget install --id StrawberryPerl.StrawberryPerl --exact --silent `
+              --accept-package-agreements --accept-source-agreements --disable-interactivity
+            if (-not (Test-Path $perl)) { throw "Strawberry Perl installed but $perl is missing" }
+          }
+          "OPENSSL_SRC_PERL=$perl" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding ascii
+          "C:\Strawberry\perl\bin" | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding ascii
+
+      - name: Install frontend dependencies
+        shell: bash
+        run: pnpm install --frozen-lockfile
+
+      - name: Typecheck frontend
+        shell: bash
+        run: pnpm typecheck
+
+      - name: Build unsigned Windows NSIS installer
+        shell: bash
+        env:
+          CI: "true"
+        run: pnpm tauri build --target x86_64-pc-windows-msvc --bundles nsis --config '{"bundle":{"createUpdaterArtifacts":false}}' --verbose
+
+      - name: Upload Windows installer artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: rbxport-mcp-windows-x86_64
+          path: |
+            C:/rbl-target/x86_64-pc-windows-msvc/release/bundle/nsis/*-setup.exe
+            C:/rbl-target/x86_64-pc-windows-msvc/release/rbxport.exe
+          if-no-files-found: error
+          retention-days: 30
