@@ -14,7 +14,7 @@ import type {
   UpdateProgress, UpdateReady, XmlImportReport,
   ExportProgress, ExportReport, ExplorerChildren, ExplorerRoot, FilterValues, FolderPlaylistReport, Phrase, ImportReport,
   DatabaseDrive, EditHistoryState, ItunesLibrary, LibraryProblem, LibrarySummary, LinkPeerSeen, Meters,
-  LinkStatus, McpStatus, GeminiChatRequest, GeminiChatResponse, MissingExportFile, MissingTrack, MissingTracks, PreviewState, UnanalysedTracks, ReferenceStickSettings, RelocateProgress, RelocateReport, RowDto, ScriptRequest, Tick,
+  LinkStatus, McpStatus, GeminiChatResponse, MissingExportFile, MissingTrack, MissingTracks, PreviewState, UnanalysedTracks, ReferenceStickSettings, RelocateProgress, RelocateReport, RowDto, ScriptRequest, Tick,
   Permission, PermissionAccess, TreeNode, ViewHandle,
   MappedPathWritePlan, MappedPathWriteReport, PathMappingPreview, PathMappingsState, PathRoot, PathRule,
   SelectionDetails, TrackDetails, TrackLookups, RelatedPlaylist, RekordboxViewColors,
